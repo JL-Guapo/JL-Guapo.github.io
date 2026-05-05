@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Digital: El Retablo del Flautista</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --oro: #c5a021;
+            --rojo-teatro: #8b0000;
+            --oscuro: #0f0f0f;
+            --panel: #1a1a1a;
+            --texto: #f4f4f4;
+            --sepia: #fdf6e3;
+        }
+
+        /* --- ANIMACIONES DE ENTRADA --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: var(--oro);
+            z-index: 9999;
+            box-shadow: 0 0 10px var(--oro);
+        }
+
+        #telon-izq, #telon-der {
+            position: fixed;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: #4a0000;
+            z-index: 10000;
+            transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #telon-izq { left: 0; border-right: 2px solid var(--oro); }
+        #telon-der { right: 0; border-left: 2px solid var(--oro); }
+        .telon-cerrado #telon-izq { transform: translateX(-100%); }
+        .telon-cerrado #telon-der { transform: translateX(100%); }
+
+        body {
+            margin: 0;
+            background-color: var(--oscuro);
+            color: var(--texto);
+            font-family: 'Crimson Text', serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        .banner {
+            height: 55vh;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),                         
+            url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVFb3ao7cPXo20Lq2Y_LIKsDR7hxeZxcMrZA&s');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 5px solid var(--rojo-teatro);
+            text-align: center;
+            position: relative;
+        }
+
+        .banner h1 { 
+            font-family: 'Oswald', sans-serif; 
+            font-size: 3.5rem; 
+            color: var(--oro); 
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(197, 160, 33, 0.5);
+            animation: glow 3s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(197, 160, 33, 0.2); }
+            to { text-shadow: 0 0 30px rgba(197, 160, 33, 0.8); }
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }        
+        h2 { font-family: 'Oswald', sans-serif; border-left: 5px solid var(--rojo-teatro); padding-left: 15px; text-transform: uppercase; color: var(--oro); margin-bottom: 25px; }
+
+        .pista-ratas {
+            width: 100%; height: 50px; background: #000; position: relative; overflow: hidden; margin: 20px 0; border-y: 1px solid #333;
+        }        
+        .rata-anim { 
+            position: absolute; 
+            font-size: 30px; 
+            animation: correr 12s infinite linear; 
+            cursor: pointer;
+            transition: transform 0.2s;
+        }   
+        .rata-anim:hover { transform: scale(1.5) translateY(-10px); }
+
+        @keyframes correr { from { left: -50px; } to { left: 100%; } }
+
+        .intro-box {
+            background: var(--panel);
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 50px;
+            border: 1px solid #333;
+            text-align: justify;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .personajes-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px; margin-bottom: 60px;
+        }        
+        .cuadro-personaje {
+            background: #222;
+            padding: 25px;
+            border-radius: 8px;
+            border-top: 4px solid var(--oro);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer; 
+            position: relative;
+            overflow: hidden;
+        }                
+        
+        .antagonista { border-top: 4px solid var(--rojo-teatro); }
+
+        .cuadro-personaje:hover { 
+            transform: translateY(-10px) scale(1.02); 
+            background: #2a2a2a; 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+            border-top-width: 8px;
+        }
+
+        .img-personaje {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none; 
+            border: 1px solid var(--oro);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .analisis-card {
+            background: var(--sepia);
+            color: #111;
+            padding: 45px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            border-left: 15px solid var(--rojo-teatro);
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.3);
+        }
+
+        /* --- AJUSTE: SLIDER DE UNA SOLA IMAGEN GRANDE --- */
+        .slider-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin: 40px auto 80px;
+            max-width: 900px; /* Ajusta el ancho máximo del proyector */
+        }
+
+        .galeria-grid {
+            display: flex;
+            gap: 0; /* Sin espacios entre fotos para el efecto pantalla completa */
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            width: 100%;
+            border: 4px solid var(--oro);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .galeria-grid img { 
+            flex: 0 0 100%; /* CADA IMAGEN OCUPA EL 100% DEL CONTENEDOR */
+            height: 500px; /* Altura más grande para impacto visual */
+            object-fit: cover; 
+            transition: 0.5s;
+            filter: grayscale(0%); /* Imágenes normales a color */
+        }
+
+        .slider-btn {
+            background: rgba(139, 0, 0, 0.9);
+            color: var(--oro);
+            border: 2px solid var(--oro);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 2rem;
+            cursor: pointer;
+            position: absolute;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .slider-btn:hover {
+            background: var(--oro);
+            color: black;
+            transform: scale(1.1);
+        }
+
+        .btn-prev { left: -30px; }
+        .btn-next { right: -30px; }
+
+        footer { text-align: center; padding: 60px; background: #000; color: #666; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div id="progress-bar"></div>
+    <div id="telon-izq"></div>
+    <div id="telon-der"></div>
+
+    <header class="banner">        
+        <h1>Experiencia Interactiva</h1>        
+        <p style="color:white; letter-spacing: 5px; opacity: 0.8;">EL RETABLO DEL FLAUTISTA</p>    
+    </header>
+
+    <div class="container">
+        <section class="intro-box reveal">            
+            <h2>Introducción a la Obra</h2>            
+            <p>                
+                <strong>"El Retablo del Flautista"</strong> es una de las obras más emblemáticas del dramaturgo <strong>Jordi Teixidor</strong>, escrita en un contexto de censura y búsqueda de libertad de expresión. Basada libremente en la leyenda medieval del Flautista de Hamelín, la pieza se aleja de la narrativa infantil para convertirse en una <strong>sátira sociopolítica punzante</strong>.             
+            </p>            
+            <p>                
+                A través de una estructura inspirada en el teatro de Bertolt Brecht, la obra utiliza el concepto del "retablo" para presentarnos una galería de tipos sociales: políticos corruptos, clérigos manipuladores y una masa popular que oscila entre la desesperación y la complicidad. El conflicto no reside en la plaga de ratas, sino en la "plaga de avaricia" que impide al Consejo Municipal cumplir con su palabra una vez que el peligro ha pasado. Esta obra es, en esencia, una advertencia sobre cómo el poder utiliza el miedo y la fuerza para silenciar la justicia.            
+            </p>        
+        </section>
+<section class="reveal" style="margin-top: 60px;">
+    <h2>Nuestro Equipo</h2>
+    <p style="color: #aaa; font-style: italic; margin-bottom: 35px;">Grupo #3 — Teatro Memorias 2026</p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+
+        <div style="background: #222; border-radius: 8px; padding: 25px 20px; border-top: 4px solid var(--oro);">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(197,160,33,0.12); border: 1.5px solid rgba(197,160,33,0.4); display: flex; align-items: center; justify-content: center; color: var(--oro); font-family: 'Oswald'; font-size: 1rem; margin-bottom: 14px;">ER</div>
+            <p style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--oro); margin: 0 0 5px;">Programador · Diseñador</p>
+            <p style="margin: 0; font-size: 1.05rem; color: #f4f4f4;">Elmer Reyes</p>
+        </div>
+
+        <div style="background: #222; border-radius: 8px; padding: 25px 20px; border-top: 4px solid var(--rojo-teatro);">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(139,0,0,0.15); border: 1.5px solid rgba(139,0,0,0.5); display: flex; align-items: center; justify-content: center; color: #e07070; font-family: 'Oswald'; font-size: 1rem; margin-bottom: 14px;">JL</div>
+            <p style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #e07070; margin: 0 0 5px;">Co-Programador · Multimedia</p>
+            <p style="margin: 0; font-size: 1.05rem; color: #f4f4f4;">Joshua Licona</p>
+        </div>
+
+        <div style="background: #222; border-radius: 8px; padding: 25px 20px; border-top: 4px solid var(--oro);">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(197,160,33,0.12); border: 1.5px solid rgba(197,160,33,0.4); display: flex; align-items: center; justify-content: center; color: var(--oro); font-family: 'Oswald'; font-size: 1rem; margin-bottom: 14px;">CD</div>
+            <p style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--oro); margin: 0 0 5px;">Redacción · Multimedia</p>
+            <p style="margin: 0; font-size: 1.05rem; color: #f4f4f4;">Cristofer Díaz</p>
+        </div>
+
+        <div style="background: #222; border-radius: 8px; padding: 25px 20px; border-top: 4px solid var(--rojo-teatro);">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(139,0,0,0.15); border: 1.5px solid rgba(139,0,0,0.5); display: flex; align-items: center; justify-content: center; color: #e07070; font-family: 'Oswald'; font-size: 1rem; margin-bottom: 14px;">JA</div>
+            <p style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #e07070; margin: 0 0 5px;">Co-Redacción · Analista · Multimedia</p>
+            <p style="margin: 0; font-size: 1.05rem; color: #f4f4f4;">Jefferson Alvarenga</p>
+        </div>
+
+    </div>
+</section>
+
+        <div class="pista-ratas">            
+            <span class="rata-anim" style="animation-delay: 0s;">🐀</span>            
+            <span class="rata-anim" style="animation-delay: 4s;">🐀</span>            
+            <span class="rata-anim" style="animation-delay: 8s;">🐀</span>        
+        </div>
+
+        <section class="reveal">            
+            <h2>Los Personajes en Cuadro</h2>            
+            <div class="personajes-box">                
+                <div class="cuadro-personaje antagonista">                    
+                    <h3>El Burgomaestre</h3>                    
+                    <p>Máximo representante del poder político. Su motor es el ahorro de costos y la preservación de su estatus personal frente al bien común.</p>                
+                </div>                                
+                <div class="cuadro-personaje">                    
+                    <h3>Sirvientes del Palacio</h3>                    
+                    <p>El hombre y la mujer que asisten en el ayuntamiento. Representan la servidumbre doméstica que es testigo silencioso de las conspiraciones del poder.</p>                
+                </div>                                
+                <div class="cuadro-personaje">                    
+                    <h3>Frida</h3>                    
+                    <p>La hija del Alcalde. Aporta una visión más joven y crítica, representando a menudo la duda moral dentro del propio seno del poder familiar.</p>                
+                </div>                                
+                <div class="cuadro-personaje">                    
+                    <h3>El Zapatero</h3>                    
+                    <p>La auténtica <strong>voz del pueblo</strong>. Es el personaje que canaliza el descontento popular y la realidad de los habitantes frente a las mentiras oficiales.</p>                
+                </div>                                
+                <div class="cuadro-personaje antagonista">                    
+                    <h3>El Herrero</h3>                    
+                    <p>Líder del poder militar urbano. Representa la fuerza coercitiva necesaria para intimidar a los ciudadanos y al Flautista.</p>                
+                </div>                                
+                <div class="cuadro-personaje antagonista">                    
+                    <h3>Mossèn (El Cura)</h3>                    
+                    <p>Brazo ideológico. Utiliza el miedo religioso y la acusación de brujería como herramienta legal para invalidar el contrato del Flautista.</p>                
+                </div>                                
+                <div class="cuadro-personaje antagonista">                    
+                    <h3>Renco, Ronco y Rinqui</h3>                    
+                    <p>Los alguaciles. Son la cara visible de la burocracia represiva: torpes, obedientes y carentes de juicio crítico propio.</p>                
+                </div>                                
+                <div class="cuadro-personaje">                    
+                    <h3>El Flautista</h3>                    
+                    <p>El elemento disruptivo. Representa la verdad, la eficacia y el valor del trabajo honesto frente a un sistema parasitario.</p>                
+                </div>                                
+                <div class="cuadro-personaje antagonista">                    
+                    <h3>La Malicia</h3>                    
+                    <p>Más que un individuo, representa la sombra moral de Hamelín. Es la disposición de los poderosos para traicionar promesas y la pasividad del pueblo ante la injusticia por beneficio propio.</p>                
+                </div>            
+            </div>        
+        </section>
+
+        <section class="analisis-card reveal">            
+            <h2>Análisis de Vestuario</h2>            
+            <p><strong>Vestuario General de la Época (Siglo XIV):</strong> En el periodo medieval tardío, la vestimenta indicaba estrictamente el rango social. Los hombres usaban <em>hopalandas</em> (túnicas anchas) y calzas ajustadas. Los nobles vestían sedas y pieles, mientras que el pueblo usaba lana basta y lino de colores tierra.</p>            
+            <p><strong>Vestuario en la Obra:</strong> Teixidor propone una exageración de estos elementos para enfatizar la sátira:</p>            
+            <ul>                
+                <li><strong>El Poder:</strong> Los políticos usan golas (cuellos rígidos) y terciopelos que les dan un aspecto inflado y artificial.</li>                
+                <li><strong>La Milicia:</strong> El Herrero y los alguaciles visten cueros y elementos metálicos toscos, proyectando una imagen de brutalidad.</li>                
+                <li><strong>El Flautista:</strong> Viste de forma anacrónica o bicolor (amarillo y rojo), rompiendo la paleta de colores grises y pardos del resto del pueblo para resaltar que es un forastero con valores distintos.</li>            
+            </ul>        
+        </section>
+
+        <section class="analisis-card reveal" style="border-left-color: var(--oro); background: #f0f4f5;">            
+            <h2 style="color: #2c3e50;">Atmósfera Sonora y Musical</h2>            
+            <p>La música en esta obra no es ambiental, sino que forma parte del <strong>distanciamiento épico</strong>.</p>            
+            <p><strong>Composición:</strong> Se utilizan instrumentos de viento-madera (especialmente flautas dulces o clarinetes) que producen sonidos chirriantes o disonantes para generar incomodidad.</p>            
+            <p><strong>El papel del sonido:</strong> Cada grupo social tiene un motivo rítmico. Los alguaciles se mueven al ritmo de marchas militares simplonas, simbolizando su falta de pensamiento.</p>        
+        </section>
+
+        <section class="reveal">            
+            <h2>Galería Visual del Retablo</h2>            
+            <div class="slider-container">
+                <button class="slider-btn btn-prev" onclick="moveSlider(-1)">❮</button>
+                <div class="galeria-grid" id="mainSlider">                
+                    <img src="https://eventos.hn/sites/default/files/styles/imagen_post/public/2026-04/673577496_1285674417011972_5607438604046006754_n.jpg?itok=7-jN5spW" alt="Escena Principal">                
+                    <img src="https://eventos.hn/sites/default/files/styles/imagen_post/public/2026-04/666456495_1278782001034547_1050570311140960995_n.jpg?itok=c5Jst1Ub" alt="Detalle Escenografía">                
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmr4VTIUCH1fEnRHYSu_TumSviqnoOnDpbNw&s" alt="Personajes">                
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR27dB_yjLVsR1z04CMuvOPEa9kWkMnTdHg6A&s" alt="Ambiente">            
+                </div>
+                <button class="slider-btn btn-next" onclick="moveSlider(1)">❯</button>
+            </div>
+        </section>
+
+        <section class="reveal" style="background: #1a1a1a; padding: 40px; border-radius: 12px; text-align: center;">            
+            <h2 style="border:none; padding:0;">Mensaje Reflexivo</h2>            
+            <p style="font-size: 1.4rem; font-style: italic;">"La justicia es un estorbo para el que tiene la bolsa llena y la conciencia vacía."</p>            
+            <p style="color: var(--oro); margin-top: 30px;"><strong>Opinión Crítica:</strong> Una obra imprescindible que desnuda los engranajes de la corrupción con la excusa de un cuento popular.</p>        
+        </section>
+    </div>
+
+    <footer>        
+        <p>Hecho por el grupo #3 | Teatro Memorias - 2026</p>        
+        <p>Obra creada por: Jordi Teixidor y dirigida por: Tito Ochoa</p>    
+    </footer>
+
+    <script>
+        // 1. FUNCIONALIDAD ORIGINAL: Imágenes de personajes
+        const imagenesPersonajes = {
+            "El Burgomaestre": "burgo.jpg",
+            "Sirvientes del Palacio": "sir.jpg",
+            "Frida": "fri.jpg",
+            "El Zapatero": "zap.jpg",
+            "El Herrero": "herr.jpg",
+            "Mossèn (El Cura)": "cura.jpg",
+            "Renco, Ronco y Rinqui": "rin.jpg",
+            "El Flautista": "fla.jpg",
+            "La Malicia": "_con.jpg"
+        };
+
+        document.querySelectorAll('.cuadro-personaje').forEach(cuadro => {
+            cuadro.addEventListener('click', function() {
+                const nombre = this.querySelector('h3').innerText;
+                let imgExistente = this.querySelector('.img-personaje');
+                if (!imgExistente) {
+                    const img = document.createElement('img');
+                    img.src = imagenesPersonajes[nombre] || 'https://via.placeholder.com/400x200?text=Personaje';
+                    img.className = 'img-personaje';
+                    img.style.display = 'block';
+                    this.prepend(img);
+                } else {
+                    imgExistente.style.display = (imgExistente.style.display === 'none') ? 'block' : 'none';
+                }
+            });
+        });
+
+        // 2. FUNCIONALIDAD DEL SLIDER (Una imagen a la vez)
+        function moveSlider(direction) {
+            const slider = document.getElementById('mainSlider');
+            // Medimos el ancho exacto del contenedor para que se mueva exactamente una imagen
+            const scrollAmount = slider.clientWidth; 
+            slider.scrollBy({
+                left: direction * scrollAmount,
+                behavior: 'smooth'
+            });
+        }
+
+        // 3. INTERACCIONES GLOBALES
+        window.addEventListener('load', () => {
+            document.body.classList.add('telon-cerrado');
+        });
+
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            reveal();
+        };
+
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 150) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
